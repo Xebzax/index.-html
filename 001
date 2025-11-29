@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MNGTI All Gadgets Kenya | Premium Phones</title>
+  <meta name="description" content="Best deals on iPhone, Samsung & Android phones in Kenya. Brand new, refurbished & UK-used."/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <!-- Stripe JS -->
+  <script src="https://js.stripe.com/v3/"></script>
+  <!-- Lipisha JS SDK -->
+  <script src="https://www.lipisha.com/lipisha.js"></script>
+  <style>
+    .hover-float:hover { transform: translateY(-12px); }
+    .phone-img { transition: all 0.4s ease; }
+    .phone-img:hover { transform: scale(1.05) rotate(2deg); }
+    #whatsapp-float { position: fixed; bottom: 20px; right: 20px; z-index: 1000; }
+  </style>
+</head>
+
+<body class="bg-white text-gray-900 font-sans leading-relaxed" x-data="{ cart: [], open: false, total: 0, stripe: null, lipisha: null, phone: '', mpesaRef: '' }">
+  <!-- Header + Cart -->
+  <header class="sticky top-0 z-50 bg-white border-b border-gray-100">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <h1 class="text-3xl md:text-4xl font-bold tracking-tight">MNGTI</h1>
+      <div class="relative">
+        <button @click="open = !open" class="relative p-2">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" 
+                  d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+          </svg>
+          <span x-show="cart.length > 0" class="absolute -top-1 -right-1 bg-black text-white text-xs rounded-full h-6 w-6 flex items-center justify-center" x-text="cart.length"></span>
+        </button>
+        
+        <div x-show="open" @click.away="open = false" class="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-2xl border p-6">
+          <h3 class="font-semibold text-lg mb-4">Cart (<span x-text="cart.length"></span>)</h3>
+          <template x-if="cart.length === 0"><p class="text-gray-500">Empty</p></template>
+          <template x-for="item in cart" :key="item.id">
+            <div class="flex justify-between py-2 border-b">
+              <div><p class="font-medium" x-text="item.name"></p><p class="text-sm text-gray-600" x-text="item.price"></p></div>
+              <button @click="cart = cart.filter(i => i.id !== item.id)" class="text-red-600 text-sm">×</button>
+            </div>
+          </template>
+          <div x-show="cart.length > 0" class="mt-4">
+            <p class="font-bold">Total: <span x-text="'KSh ' + total"></span></p>
+            <button @click="open = false; document.getElementById('checkout').scrollIntoView()" class="w-full mt-2 bg-black text-white py-2 rounded-lg">Checkout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="px-6 py-20 md:py-32 text-center bg-gradient-to-b from-gray-50 to-white">
+    <div class="max-w-5xl mx-auto">
+      <h2 class="text-5xl md:text-7xl font-bold tracking-tighter mb-6">Kenya's Best Phone Deals</h2>
+      <p class="text-xl md:text-2xl text-gray-600 mb-10">Brand New • Refurbished • Ex-UK • Nationwide Delivery</p>
+      <a href="#iphone" class="inline-block bg-black text-white px-10 py-5 rounded-full text-lg font-medium">Shop Now</a>
+    </div>
+  </section>
+
+  <!-- iPhone Section -->
+  <section id="iphone" class="px-6 py-20">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-5xl font-bold text-center mb-16">iPhone</h2>
+      
+      <!-- Brand New -->
+      <div class="mb-20">
+        <h3 class="text-3xl font-bold mb-10">Brand New</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+          <div @click="cart.push({id:1,name:'iPhone 16 Pro Max 256GB',price:168500}); total = cart.reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0)" class="cursor-pointer hover-float">
+            <div class="bg-gray-50 rounded-3xl overflow-hidden"><img src="https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-7-desert-titanium?wid=5120&hei=2880&fmt=p-jpg&qlt=95&.v=1726434210191" class="w-full phone-img" alt="iPhone 16 Pro Max"></div>
+            <div class="mt-6 text-center"><h4 class="text-2xl font-semibold">iPhone 16 Pro Max</h4><p class="text-gray-600">256GB • Desert Titanium</p><p class="text-3xl font-bold mt-4">KSh 168,500</p></div>
+          </div>
+
+          <div @click="cart.push({id:2,name:'iPhone 16 Pro 128GB',price:142700}); total = cart.reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0)" class="cursor-pointer hover-float">
+            <div class="bg-gray-50 rounded-3xl overflow-hidden"><img src="https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone-16-pro-finish-select-202409-6-7-black-titanium?wid=5120&hei=2880&fmt=p-jpg&qlt=95&.v=1726434210191" class="w-full phone-img" alt="iPhone 16 Pro"></div>
+            <div class="mt-6 text-center"><h4 class="text-2xl font-semibold">iPhone 16 Pro</h4><p class="text-gray-600">128GB • Black Titanium</p><p class="text-3xl font-bold mt-4">KSh 142,700</p></div>
+          </div>
+
+          <div @click="cart.push({id:3,name:'iPhone 15 128GB',price:79000}); total = cart.reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0)" class="cursor-pointer hover-float">
+            <div class="bg-gray-50 rounded-3xl overflow-hidden"><img src="https://store.storeimages.cdn-apple.com/4982/as-images.apple.com/is/iphone15-finish-select-202309-6-1inch-blue?wid=5120&hei=2880&fmt=p-jpg&qlt=95&.v=1692910047199" class="w-full phone-img" alt="iPhone 15"></div>
+            <div class="mt-6 text-center"><h4 class="text-2xl font-semibold">iPhone 15</h4><p class="text-gray-600">128GB • Blue</p><p class="text-3xl font-bold mt-4">KSh 79,000</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Refurbished -->
+      <div class="mb-20">
+        <h3 class="text-3xl font-bold mb-10">Refurbished (Like New)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+          <div @click="cart.push({id:4,name:'iPhone 14 Pro Max Refurb 256GB',price:80000}); total = cart.reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0)" class="cursor-pointer hover-float">
+            <div class="bg-gray-50 rounded-3xl overflow-hidden"><img src="https://m.media-amazon.com/images/I/71T9GRW4hKL._AC_SL1500_.jpg" class="w-full phone-img" alt="iPhone 14 Pro Max Refurb"></div>
+            <div class="mt-6 text-center"><h4 class="text-2xl font-semibold">iPhone 14 Pro Max</h4><p class="text-gray-600">256GB • Space Black (Refurb)</p><p class="text-3xl font-bold mt-4">KSh 80,000</p></div>
+          </div>
+
+          <div @click="cart.push({id:5,name:'iPhone 13 Pro 128GB Refurb',price:40000}); total = cart.reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0)" class="cursor-pointer hover-float">
+            <div class="bg-gray-50 rounded-3xl overflow-hidden"><img src="https://m.media-amazon.com/images/I/61s7sAVKQUL._AC_SL1500_.jpg" class="w-full phone-img" alt="iPhone 13 Pro Refurb"></div>
+            <div class="mt-6 text-center"><h4 class="text-2xl font-semibold">iPhone 13 Pro</h4><p class="text-gray-600">128GB • Sierra Blue (Refurb)</p><p class="text-3xl font-bold mt-4">KSh 40,000</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ex-UK -->
+      <div>
+        <h3 class="text-3xl font-bold mb-10">Ex-UK (Clean)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+          <div @click="cart.push({id:6,name:'iPhone 13 128GB Ex-UK',price:46500}); total = cart.reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0)" class="cursor-pointer hover-float">
+            <div class="bg-gray-50 rounded-3xl overflow-hidden"><img src="https://m.media-amazon.com/images/I/61VWc9uZyhL._AC_SL1500_.jpg" class="w-full phone-img" alt="iPhone 13 Ex-UK"></div>
+            <div class="mt-6 text-center"><h4 class="text-2xl font-semibold">iPhone 13</h4><p class="text-gray-600">128GB • Midnight (Ex-UK)</p><p class="text-3xl font-bold mt-4">KSh 46,500</p></div>
+          </div>
+
+          <div @click="cart.push({id:7,name:'iPhone 12 Pro 128GB Ex-UK',price:45000}); total = cart.reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0)" class="cursor-pointer hover-float">
+            <div class="bg-gray-50 rounded-3xl overflow-hidden"><img src="https://m.media-amazon.com/images/I/71YG6h8gbFL._AC_SL1500_.jpg" class="w-full phone-img" alt="iPhone 12 Pro Ex-UK"></div>
+            <div class="mt-6 text-center"><h4 class="text-2xl font-semibold">iPhone 12 Pro</h4><p class="text-gray-600">128GB • Pacific Blue (Ex-UK)</p><p class="text-3xl font-bold mt-4">KSh 45,000</p></div>
+          </div>
+
+          <div @click="cart.push({id:8,name:'iPhone 11 64GB Ex-UK',price:34000}); total = cart.reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0)" class="cursor-pointer hover-float">
+            <div class="bg-gray-50 rounded-3xl overflow-hidden"><img src="https://m.media-amazon.com/images/I/71iO2H7oSsL._AC_SL1500_.jpg" class="w-full phone-img" alt="iPhone 11 Ex-UK"></div>
+            <div class="mt-6 text-center"><h4 class="text-2xl font-semibold">iPhone 11</h4><p class="text-gray-600">64GB • White (Ex-UK)</p><p class="text-3xl font-bold mt-4">KSh 34,000</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Samsung Section -->
+  <section id="samsung" class="px-6 py-20 bg-gray-50">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-5xl font-bold text-center mb-16">Samsung Galaxy</h2>
+      
+      <div class="mb-20">
+        <h3 class="text-3xl font-bold mb-10">Brand New</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+          <div @click="cart.push({id:9,name:'Samsung S25 Ultra 512GB',price:143000}); total = cart.reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0)" class="cursor-pointer hover-float">
+            <div class="bg-gray-50 rounded-3xl overflow-hidden"><img src="https://images.samsung.com/is/image/samsung/p6pim/ke/galaxy-s25-ultra/images/galaxy-s25-ultra-highlights-kv-mo.jpg?$FB_TYPE_A_MO_JPG$" class="w-full phone-img" alt="Samsung S25 Ultra"></div>
+            <div class="mt-6 text-center"><h4 class="text-2xl font-semibold">Galaxy S25 Ultra</h4><p class="text-gray-600">512GB • Titanium Black</p><p class="text-3xl font-bold mt-4">KSh 143,000</p></div>
+          </div>
+
+          <div @click="cart.push({id:10,name:'Samsung S24 256GB',price:63000}); total = cart.reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0)" class="cursor-pointer hover-float">
+            <div class="bg-gray-50 rounded-3xl overflow-hidden"><img src="https://images.samsung.com/ke/smartphones/galaxy-s24/images/galaxy-s24-highlights-color-mo.jpg" class="w-full phone-img" alt="Samsung S24"></div>
+            <div class="mt-6 text-center"><h4 class="text-2xl font-semibold">Galaxy S24</h4><p class="text-gray-600">256GB • Amber Yellow</p><p class="text-3xl font-bold mt-4">KSh 63,000</p></div>
+          </div>
+
+          <div @click="cart.push({id:11,name:'Samsung A55 256GB',price:35000}); total = cart.reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0)" class="cursor-pointer hover-float">
+            <div class="bg-gray-50 rounded-3xl overflow-hidden"><img src="https://images.samsung.com/ke/smartphones/galaxy-a55-5g/images/galaxy-a55-5g-highlights-kv.jpg" class="w-full phone-img" alt="Samsung A55"></div>
+            <div class="mt-6 text-center"><h4 class="text-2xl font-semibold">Galaxy A55</h4><p class="text-gray-600">256GB • Awesome Navy</p><p class="text-3xl font-bold mt-4">KSh 35,000</p></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-20">
+        <h3 class="text-3xl font-bold mb-10">Ex-UK / Refurbished</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+          <div @click="cart.push({id:12,name:'Samsung S23 Ultra 256GB Ex-UK',price:93000}); total = cart.reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0)" class="cursor-pointer hover-float">
+            <div class="bg-gray-50 rounded-3xl overflow-hidden"><img src="https://m.media-amazon.com/images/I/71jG+e7roXL._AC_SL1500_.jpg" class="w-full phone-img" alt="Samsung S23 Ultra Ex-UK"></div>
+            <div class="mt-6 text-center"><h4 class="text-2xl font-semibold">S23 Ultra Ex-UK</h4><p class="text-gray-600">256GB • Phantom Black</p><p class="text-3xl font-bold mt-4">KSh 93,000</p></div>
+          </div>
+
+          <div @click="cart.push({id:13,name:'Samsung S22 128GB Ex-UK',price:36000}); total = cart.reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0)" class="cursor-pointer hover-float">
+            <div class="bg-gray-50 rounded-3xl overflow-hidden"><img src="https://m.media-amazon.com/images/I/71J8tz0UeJL._AC_SL1500_.jpg" class="w-full phone-img" alt="Samsung S22 Ex-UK"></div>
+            <div class="mt-6 text-center"><h4 class="text-2xl font-semibold">S22 Ex-UK</h4><p class="text-gray-600">128GB • Pink Gold</p><p class="text-3xl font-bold mt-4">KSh 36,000</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Other Android -->
+  <section id="android" class="px-6 py-20">
+    <div class="max-w-7xl mx-auto">
+      <h2 class="text-5xl font-bold text-center mb-16">Other Android Brands</h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-12">
+        <div @click="cart.push({id:14,name:'Google Pixel 9 Pro',price:127700}); total = cart.reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0)" class="cursor-pointer text-center">
+          <img src="https://m.media-amazon.com/images/I/71avqFoamzL._AC_SL1500_.jpg" class="rounded-2xl mx-auto mb-4 w-48" alt="Google Pixel 9 Pro">
+          <h3 class="text-2xl font-bold">Google Pixel 9 Pro</h3><p class="text-3xl font-bold mt-4">KSh 127,700</p>
+        </div>
+        <div @click="cart.push({id:15,name:'Xiaomi 14T Pro',price:72500}); total = cart.reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0)" class="cursor-pointer text-center">
+          <img src="https://m.media-amazon.com/images/I/71d1Lv18JcL._AC_SL1500_.jpg" class="rounded-2xl mx-auto mb-4 w-48" alt="Xiaomi 14T Pro">
+          <h3 class="text-2xl font-bold">Xiaomi 14T Pro</h3><p class="text-3xl font-bold mt-4">KSh 72,500</p>
+        </div>
+        <div @click="cart.push({id:16,name:'OnePlus 13',price:89000}); total = cart.reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0)" class="cursor-pointer text-center">
+          <img src="https://m.media-amazon.com/images/I/61SZkWnKsfL._AC_SL1500_.jpg" class="rounded-2xl mx-auto mb-4 w-48" alt="OnePlus 13">
+          <h3 class="text-2xl font-bold">OnePlus 13</h3><p class="text-3xl font-bold mt-4">KSh 89,000</p>
+        </div>
+        <div @click="cart.push({id:17,name:'Nothing Phone (2a)',price:41500}); total = cart.reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0)" class="cursor-pointer text-center">
+          <img src="https://m.media-amazon.com/images/I/71zL1c9cR7L._AC_SL1500_.jpg" class="rounded-2xl mx-auto mb-4 w-48" alt="Nothing Phone 2a">
+          <h3 class="text-2xl font-bold">Nothing Phone (2a)</h3><p class="text-3xl font-bold mt-4">KSh 41,500</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Checkout Section -->
+  <section id="checkout" class="px-6 py-20 bg-gray-50">
+    <div class="max-w-md mx-auto bg-white rounded-2xl shadow-xl p-8">
+      <h2 class="text-3xl font-bold text-center mb-6">Checkout</h2>
+      <template x-if="cart.length === 0">
+        <p class="text-center text-gray-500">Your cart is empty. <a href="#iphone" class="text-blue-600">Shop now</a></p>
+      </template>
+      <template x-if="cart.length > 0">
+        <div class="space-y-4 mb-6">
+          <template x-for="item in cart">
+            <div class="flex justify-between"><span x-text="item.name"></span><span x-text="item.price"></span></div>
+          </template>
+          <div class="border-t pt-4 font-bold">Total: <span x-text="'KSh ' + total"></span></div>
+        </div>
+        
+        <!-- Lipisha M-Pesa -->
+        <div class="mb-4">
+          <button @click="payWithLipisha()" class="w-full bg-green-600 text-white py-3 rounded-lg mb-2">Pay with M-Pesa (Lipisha)</button>
+          <input x-model="phone" type="tel" placeholder="Phone Number (e.g., 2547XXXXXXXX)" class="w-full p-2 border rounded" />
+          <p id="lipisha-status" class="text-sm mt-2"></p>
+        </div>
+
+        <!-- Stripe Card -->
+        <div id="stripe-container" class="mb-4 hidden">
+          <div id="card-element" class="p-2 border rounded"></div>
+          <button id="stripe-pay" class="w-full bg-blue-600 text-white py-3 rounded-lg mt-2">Pay with Card (Stripe)</button>
+          <p id="stripe-status" class="text-sm mt-2"></p>
+        </div>
+
+        <p class="text-xs text-gray-500 text-center">Secure checkout. 6 months warranty on all.</p>
+      </template>
+    </div>
+  </section>
+
+  <!-- WhatsApp Float -->
+  <a id="whatsapp-float" href="https://wa.me/2547XXXXXXXX?text=Hi! I'm interested in {{cart.map(i => i.name).join(', ')}} from MNGTI. What's next?" target="_blank">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" class="w-16 h-16 rounded-full shadow-lg bg-green-500 p-2">
+  </a>
+
+  <!-- Footer -->
+  <footer class="bg-black text-white py-16 text-center">
+    <div class="max-w-7xl mx-auto px-6">
+      <h2 class="text-4xl font-bold mb-4">MNGTI All Gadgets Kenya</h2>
+      <p class="text-xl text-gray-300">Call/WhatsApp: +254 7XX XXX XXX • Nairobi • Mombasa • Delivery Nationwide</p>
+      <p class="mt-8 text-gray-500">© 2025 MNGTI – Kenya's Most Trusted Phone Store</p>
+    </div>
+  </footer>
+
+  <script>
+    // Update total on cart change
+    document.addEventListener('alpine:init', () => {
+      Alpine.data().cart = [];
+      Alpine.effect(() => {
+        const total = Alpine.store('cart').reduce((sum, i) => sum + parseInt(i.price.replace(/[^\d]/g, '')), 0);
+        document.querySelector('[x-text="total"]').textContent = total;
+      });
+    });
+
+    // Stripe Init
+    const stripe = Stripe('pk_test_YOUR_STRIPE_PUBLISHABLE_KEY'); // Replace with your key
+    const elements = stripe.elements();
+    const card = elements.create('card');
+    card.mount('#card-element');
+
+    document.getElementById('stripe-pay').addEventListener('click', async () => {
+      const {error, paymentMethod} = await stripe.createPaymentMethod('card', card);
+      if (error) {
+        document.getElementById('stripe-status').textContent = error.message;
+      } else {
+        document.getElementById('stripe-status').textContent = 'Payment successful! (Demo)';
+      }
+    });
+
+    // Lipisha Init (replace with your vendor ID and keys)
+    function payWithLipisha() {
+      if (!phone) return alert('Enter phone number');
+      Lipisha.mpesa(phone, total / 100, 'MNGTI Order #' + Date.now(), 'YOUR_LIPISHA_VENDOR_ID', 'YOUR_SHARED_SECRET', (response) => {
+        document.getElementById('lipisha-status').textContent = response.checkout_request_id ? 'Check your phone for M-Pesa PIN!' : 'Error: ' + response;
+        // Real callback: Poll /lipisha/validate to confirm
+      });
+    }
+  </script>
+</body>
+</html>
